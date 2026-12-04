@@ -25,6 +25,8 @@ dependencies = [
   "statsmodels",
   "h5py",
   "boto3",
+  "tqdm",
+  "regex",
 ]
 
 [project.scripts]
