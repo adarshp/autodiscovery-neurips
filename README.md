@@ -114,6 +114,9 @@ export AUTODISCOVERY_VISION_MODEL=<model id>
 export AUTODISCOVERY_EMBEDDING_MODEL=<embedding model id>
 export AUTODISCOVERY_EMBEDDING_BASE_URL=<url>   # only if embeddings live on another server
 export AUTODISCOVERY_EMBEDDING_API_KEY=<key>    # only if that server has its own key
+# Belief sampling asks for many completions in one request. If the server caps `n`
+# (llama.cpp's llama-server allows at most 4), set the cap and requests are split.
+export AUTODISCOVERY_MAX_N_PER_REQUEST=4
 ```
 
 Then pass the server's model ids as `--model` and `--belief_model`. Without an embedding model, add `--no-dedupe`.

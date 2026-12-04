@@ -22,6 +22,10 @@ def query_llm(
     is_reasoning_model = any(model.startswith(prefix) for prefix in ["o", "gpt-5"])
 
     n_samples_batch_size = 8 if is_reasoning_model else n_samples
+    # Some servers cap `n` per request (llama.cpp's llama-server allows at most 4).
+    max_n = os.environ.get("AUTODISCOVERY_MAX_N_PER_REQUEST")
+    if max_n:
+        n_samples_batch_size = max(1, min(n_samples_batch_size, int(max_n)))
     responses = []
     # Sample exactly n_samples responses
     for i in range(0, n_samples, n_samples_batch_size):
