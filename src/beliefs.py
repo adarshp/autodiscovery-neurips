@@ -1,4 +1,4 @@
-from typing import List, Dict, Tuple, Optional
+from typing import List, Dict, Literal, Tuple, Optional
 
 import numpy as np
 from pydantic import BaseModel, Field
@@ -337,9 +337,12 @@ class BeliefCategorical:
                 "definitely false": Hypothesis is definitely false.
                 "cannot comment": Not enough information to comment on the hypothesis (e.g., due to lack of domain knowledge or lack of relevant evidence).
         """
-        belief: str = Field(..., description="Belief about the hypothesis",
-                            choices=["definitely true", "maybe true", "uncertain",
-                                     "maybe false", "definitely false", "cannot comment"])
+        # Literal puts the choices in the JSON schema as an enum, so the server enforces them.
+        # A `choices=` keyword on Field is only a hint: a model that answers "Maybe true" or
+        # "maybe_true" would match no category in parse_response and count as zero belief.
+        belief: Literal["definitely true", "maybe true", "uncertain",
+                        "maybe false", "definitely false", "cannot comment"] = Field(
+            ..., description="Belief about the hypothesis")
 
     @staticmethod
     def parse_response(response: List[dict], prior_params: Tuple[float, float, float, float, float] = (
@@ -576,9 +579,9 @@ class BeliefCategoricalNumeric:
                 "0.8-1.0": Hypothesis is definitely true.
                 "cannot comment": Not enough information to comment on the hypothesis (e.g., due to lack of domain knowledge or lack of relevant evidence).
         """
-        belief: str = Field(..., description="Belief about the hypothesis being true",
-                            choices=["0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0",
-                                     "cannot comment"])
+        belief: Literal["0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0",
+                        "cannot comment"] = Field(
+            ..., description="Belief about the hypothesis being true")
 
     @staticmethod
     def parse_response(response: List[dict], prior_params: Tuple[float, float, float, float, float] = (
@@ -950,9 +953,12 @@ class BeliefTrueFalseCat:
                 "definitely false": Hypothesis is definitely false.
                 "cannot comment": Not enough information to comment on the hypothesis (e.g., due to lack of domain knowledge or lack of relevant evidence).
         """
-        belief: str = Field(..., description="Belief about the hypothesis",
-                            choices=["definitely true", "maybe true", "uncertain",
-                                     "maybe false", "definitely false", "cannot comment"])
+        # Literal puts the choices in the JSON schema as an enum, so the server enforces them.
+        # A `choices=` keyword on Field is only a hint: a model that answers "Maybe true" or
+        # "maybe_true" would match no category in parse_response and count as zero belief.
+        belief: Literal["definitely true", "maybe true", "uncertain",
+                        "maybe false", "definitely false", "cannot comment"] = Field(
+            ..., description="Belief about the hypothesis")
 
     @staticmethod
     def parse_response(response: List[dict],
