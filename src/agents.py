@@ -14,11 +14,14 @@ from autogen.agentchat.contrib.capabilities import transform_messages
 IMAGE_ANALYSIS_PATCH = """\
 import matplotlib.pyplot as plt
 import functools
+import os
 from io import BytesIO
 import base64
 from openai import OpenAI
 
 
+# OpenAI() reads OPENAI_API_KEY and OPENAI_BASE_URL from the environment, so
+# this follows the same endpoint as the rest of the run.
 client = OpenAI()
 
 image_analyst_prompt = '''Please analyze the given plot image and provide the following:
@@ -65,7 +68,7 @@ def image_to_text():
             ]
             # Get image analysis from the LLM
             response = client.chat.completions.create(
-                model="gpt-4o",
+                model=os.environ.get("AUTODISCOVERY_VISION_MODEL", "gpt-4o"),
                 messages=messages,
                 max_tokens=1000,
             )
@@ -117,6 +120,10 @@ def get_openai_config(api_key: str | None = None, temperature: float | None = No
         "max_retries": 3,
         "cache_seed": None  # Disabling caching also addresses this bug: https://github.com/ag2ai/ag2/issues/1103
     }
+    # Any OpenAI-compatible server (LiteLLM, vLLM, llama.cpp) can stand in for api.openai.com.
+    base_url = os.getenv("OPENAI_BASE_URL")
+    if base_url:
+        config["base_url"] = base_url
     if temperature is not None:
         config["temperature"] = temperature
 

@@ -1,6 +1,7 @@
 import argparse
 import copy
 import json
+import os
 import random
 import numpy as np
 from openai import OpenAI
@@ -75,18 +76,26 @@ def get_hypotheses(in_nodes_list):
     return node_list
 
 
-def get_embedding(texts, model="text-embedding-3-large", batch_size=128, client=None, n_attempts=1):
+def get_embedding(texts, model=None, batch_size=128, client=None, n_attempts=1):
     """
     Compute embeddings for a list of texts using the OpenAI Embeddings API.
     Args:
         texts (list): A list of text strings to be embedded.
-        model (str, optional): The identifier for the embedding model to use.
+        model (str, optional): The identifier for the embedding model to use. Defaults to
+            $AUTODISCOVERY_EMBEDDING_MODEL, else text-embedding-3-large.
         batch_size (int, optional): The number of texts to process in one API call.
     Returns:
         numpy.ndarray: An array of embeddings for the input texts.
+
+    The embedding server may differ from the chat server: set AUTODISCOVERY_EMBEDDING_BASE_URL
+    (and AUTODISCOVERY_EMBEDDING_API_KEY) to point embeddings elsewhere. Unset, they follow
+    OPENAI_BASE_URL and OPENAI_API_KEY.
     """
+    if model is None:
+        model = os.environ.get("AUTODISCOVERY_EMBEDDING_MODEL", "text-embedding-3-large")
     if client is None:
-        client = OpenAI()
+        client = OpenAI(base_url=os.environ.get("AUTODISCOVERY_EMBEDDING_BASE_URL"),
+                        api_key=os.environ.get("AUTODISCOVERY_EMBEDDING_API_KEY"))
     all_embeddings = []
     for attempt in range(n_attempts):
         try:

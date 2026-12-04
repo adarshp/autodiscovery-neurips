@@ -100,6 +100,27 @@ To resume a previous exploration, use the `--continue_from_dir` flag to specify 
 exploration logs. This will allow the script to continue from where it left off, using the MCTS nodes it had generated
 so far.
 
+### Using a self-hosted or other OpenAI-compatible endpoint
+
+Every model call goes through the OpenAI client, so a LiteLLM proxy, vLLM or llama.cpp server works by setting
+environment variables before the run:
+
+```sh
+export OPENAI_BASE_URL=https://my-proxy.example/v1
+export OPENAI_API_KEY=<proxy key>
+# Model that describes the plots the generated code draws (must accept images). Default: gpt-4o.
+export AUTODISCOVERY_VISION_MODEL=<model id>
+# Deduplication embeds hypotheses. Default model: text-embedding-3-large, on the endpoint above.
+export AUTODISCOVERY_EMBEDDING_MODEL=<embedding model id>
+export AUTODISCOVERY_EMBEDDING_BASE_URL=<url>   # only if embeddings live on another server
+export AUTODISCOVERY_EMBEDDING_API_KEY=<key>    # only if that server has its own key
+```
+
+Then pass the server's model ids as `--model` and `--belief_model`. Without an embedding model, add `--no-dedupe`.
+The server must support structured outputs (`response_format` with a JSON schema), `n > 1` and `logprobs`.
+Model names starting with `o` or `gpt-5` are treated as OpenAI reasoning models (no temperature, `reasoning_effort`
+sent), so avoid such a name for a local model.
+
 ## ✍️ Get in touch!
 
 Please reach out to us on email or open a GitHub issue in case of any issues running the code: dagarwal@cs.umass.edu **(Dhruv Agarwal)**, bodhisattwam@allenai.org **(Bodhisattwa Prasad Majumder)**.
