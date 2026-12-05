@@ -18,3 +18,4 @@ results/
 beam_search/
 discoverybench/
 blade/
+autodiscovery.egg-info/
